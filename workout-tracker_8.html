@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gymsesh</title>
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gymsesh">
+<meta name="theme-color" content="#0d0d0d">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:            #0d0d0d;
+  --surface:       #181818;
+  --surface2:      #222222;
+  --surface3:      #2c2c2c;
+  --border:        rgba(255,255,255,0.07);
+  --border-mid:    rgba(255,255,255,0.13);
+  --border-strong: rgba(255,255,255,0.20);
+  --text:          #ffffff;
+  --muted:         #aaaaaa;
+  --dim:           #666666;
+  --accent:        #ff6b35;
+  --accent-soft:   rgba(255,107,53,0.12);
+  --accent-border: rgba(255,107,53,0.30);
+  --green:         #4ade80;
+  --green-soft:    rgba(74,222,128,0.10);
+  --blue:          #60a5fa;
+  --blue-soft:     rgba(96,165,250,0.10);
+  --red:           #f87171;
+  --r:             10px;
+  --r-lg:          16px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Views ── */
+.view { display: none; min-height: 100vh; padding-bottom: 60px; }
+.view.active { display: block; }
+
+/* ── Shared header ── */
+.top-bar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px 14px;
+  position: sticky; top: 0; z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.back-btn {
+  background: var(--surface2); border: 1px solid var(--border-mid);
+  border-radius: 8px; color: var(--muted); cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 5px 12px; transition: color .15s, border-color .15s;
+  flex-shrink: 0;
+}
+.back-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.top-bar-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 1.5px; color: var(--text); line-height: 1;
+}
+.top-bar-title span { color: var(--accent); }
+
+/* ── Home ── */
+#view-home { padding: 0; }
+
+.home-hero {
+  padding: 64px 24px 48px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.home-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px; letter-spacing: 5px; line-height: .9;
+  margin-bottom: 10px;
+}
+.home-title span { color: var(--accent); }
+.home-date { font-size: 13px; color: var(--muted); letter-spacing: .03em; }
+
+.home-actions {
+  display: flex; flex-direction: column;
+  gap: 10px; padding: 24px 20px 0;
+  max-width: 480px; margin: 0 auto;
+}
+
+.action-card {
+  background: var(--surface); border: 1px solid var(--border-mid);
+  border-radius: var(--r-lg); padding: 28px 28px;
+  cursor: pointer; transition: border-color .2s, background .2s;
+  text-align: center; display: flex; flex-direction: column; gap: 6px;
+  position: relative; overflow: hidden;
+}
+.action-card::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: var(--r-lg); opacity: 0; transition: opacity .2s;
+}
+.action-card:hover { border-color: var(--border-strong); }
+.action-card:hover::after { opacity: 1; }
+.action-card.gym::after    { background: rgba(255,107,53,0.04); }
+.action-card.cardio::after { background: rgba(96,165,250,0.04); }
+.action-card:hover.gym     { border-color: var(--accent-border); }
+.action-card:hover.cardio  { border-color: rgba(96,165,250,0.30); }
+
+.ac-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px; letter-spacing: 2px; line-height: 1;
+}
+.action-card.gym    .ac-label { color: var(--accent); }
+.action-card.cardio .ac-label { color: var(--blue); }
+.ac-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+/* History section on home */
+.home-history { padding: 28px 20px 0; max-width: 480px; margin: 0 auto; }
+.section-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--dim); margin-bottom: 12px; font-weight: 500;
+}
+
+.he-body { flex: 1; min-width: 0; }
+.he-title { font-weight: 500; font-size: 14px; color: var(--text); }
+.he-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.he-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); flex-shrink: 0; margin-top: 4px; }
+
+.empty-state {
+  text-align: center; color: var(--dim); font-size: 13px;
+  padding: 32px 20px; font-style: italic;
+}
+
+/* Date accordion */
+.date-group { margin-bottom: 6px; }
+
+.date-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; cursor: pointer;
+  border-radius: var(--r);
+  transition: background .15s;
+  user-select: none;
+}
+.date-header:hover { background: var(--surface); }
+
+.date-label {
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--text); font-weight: 500; flex: 1;
+}
+.date-count {
+  font-size: 11px; color: var(--dim);
+}
+.date-chevron {
+  font-size: 10px; color: var(--dim);
+  transition: transform .2s; flex-shrink: 0;
+  display: inline-block;
+}
+.date-group.open .date-chevron { transform: rotate(90deg); }
+
+.date-entries {
+  display: none;
+  border-left: 1px solid var(--border-mid);
+  margin-left: 20px;
+  padding-left: 0;
+}
+.date-group.open .date-entries { display: block; }
+
+.date-entry {
+  display: flex; align-items: center; gap: 12px;
+  padding: 9px 14px; cursor: pointer;
+  border-radius: var(--r);
+  transition: background .12s;
+  margin-bottom: 2px;
+}
+.date-entry:hover { background: var(--surface); }
+.de-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+}
+.de-dot.gym    { background: var(--accent); }
+.de-dot.cardio { background: var(--blue); }
+.de-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; min-width: 0; }
+.de-meta  { font-size: 12px; color: var(--dim); white-space: nowrap; }
+
+/* ── Cardio form ── */
+.form-body { padding: 24px 20px; max-width: 580px; }
+
+.field { margin-bottom: 18px; }
+.field-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); font-weight: 500; margin-bottom: 7px; display: block;
+}
+.field input, .field textarea, .field select {
+  background: var(--surface2); border: 1px solid var(--border-mid);
+  border-radius: var(--r); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 14px;
+  padding: 10px 13px; width: 100%; outline: none;
+  transition: border-color .2s;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  border-color: var(--accent);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--dim); }
+.field select { appearance: none; cursor: pointer; }
+.field select option { background: var(--surface3); }
+.field textarea { resize: vertical; min-height: 80px; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Cardio activity AC drop sits inside .field which has no relative positioning by default */
+
+.save-btn {
+  background: var(--accent); border: none; border-radius: var(--r);
+  color: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600; padding: 12px 28px;
+  transition: opacity .15s, transform .1s; margin-top: 8px;
+}
+.save-btn:hover { opacity: .88; }
+.save-btn:active { transform: scale(.98); }
+.save-btn.blue { background: var(--blue); color: #000; }
+
+/* ── Gym view ── */
+.gym-header-area { padding: 18px 20px 0; }
+.session-name-input {
+  background: none; border: none; border-bottom: 1px solid var(--border-mid);
+  color: var(--text); font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px; letter-spacing: 1.5px; padding: 4px 2px;
+  outline: none; width: 100%; transition: border-color .2s;
+  margin-bottom: 16px;
+}
+.session-name-input:focus { border-color: var(--accent); }
+.session-name-input::placeholder { color: var(--dim); }
+
+.exercises-list { padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
+
+.exercise-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); transition: border-color .2s;
+}
+.exercise-card:focus-within { border-color: var(--border-mid); }
+
+.exercise-header {
+  display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+  border-bottom: 1px solid var(--border); background: var(--surface2);
+  border-radius: var(--r-lg) var(--r-lg) 0 0; position: relative;
+}
+.ex-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); min-width: 20px; }
+.ex-name-wrap { flex: 1; position: relative; min-width: 0; }
+.ex-name-input {
+  background: none; border: none; color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  outline: none; width: 100%;
+}
+.ex-name-input::placeholder { color: var(--dim); }
+
+/* Autocomplete */
+.ac-drop {
+  position: absolute; top: calc(100% + 8px); left: -14px; right: -14px;
+  background: var(--surface3); border: 1px solid var(--border-strong);
+  border-radius: var(--r); z-index: 200; overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.55); display: none;
+}
+.ac-drop.open { display: block; }
+.ac-item {
+  padding: 9px 14px; font-size: 13px; color: var(--muted); cursor: pointer;
+  transition: background .1s, color .1s; display: flex; align-items: center;
+  gap: 8px; border-bottom: 1px solid var(--border);
+}
+.ac-item:last-child { border-bottom: none; }
+.ac-item:hover, .ac-item.hi { background: var(--surface2); color: var(--text); }
+.ac-hl { color: var(--accent); font-weight: 600; }
+.ac-ico { font-size: 10px; color: var(--dim); }
+.ac-new .ac-ico { color: var(--accent); }
+
+.ex-targets { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.target-input {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-family: 'DM Mono', monospace;
+  font-size: 12px; padding: 3px 5px; width: 42px; text-align: center;
+  outline: none; transition: border-color .2s;
+}
+.target-input:focus { border-color: var(--accent); }
+.target-input::placeholder { color: var(--dim); }
+.tsep { color: var(--dim); font-size: 12px; }
+.ex-del {
+  background: none; border: none; color: var(--dim); cursor: pointer;
+  font-size: 15px; padding: 2px 4px; transition: color .15s; flex-shrink: 0;
+}
+.ex-del:hover { color: var(--red); }
+
+.sets-area { padding: 10px 14px 11px; }
+.sets-header { display: grid; grid-template-columns: 28px 1fr 1fr 34px; gap: 5px; margin-bottom: 5px; }
+.sets-header span {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--dim); text-align: center; font-weight: 500;
+}
+.sets-header span:first-child { text-align: left; }
+.set-row { display: grid; grid-template-columns: 28px 1fr 1fr 34px; gap: 5px; align-items: center; margin-bottom: 5px; }
+
+/* RPE column — hidden unless card has .show-rpe */
+.rpe-col { display: none; }
+.exercise-card.show-rpe .sets-header,
+.exercise-card.show-rpe .set-row { grid-template-columns: 28px 1fr 1fr 1fr 34px; }
+.exercise-card.show-rpe .rpe-col { display: block; }
+.snum { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--dim); }
+.set-input {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px;
+  padding: 5px 3px; text-align: center; outline: none; width: 100%;
+  transition: border-color .2s, background .2s;
+}
+.set-input:focus { border-color: var(--accent); }
+.set-input::placeholder { color: var(--dim); }
+.set-row.done .set-input { background: var(--green-soft); border-color: rgba(74,222,128,0.22); color: var(--green); }
+.done-btn {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--dim); cursor: pointer; font-size: 12px; padding: 5px;
+  text-align: center; transition: all .15s; width: 100%;
+}
+.done-btn:hover { border-color: var(--green); color: var(--green); }
+.set-row.done .done-btn { background: var(--green-soft); border-color: rgba(74,222,128,0.30); color: var(--green); }
+.rm-set {
+  display: none; background: none; border: none; color: var(--dim);
+  cursor: pointer; font-size: 12px; padding: 5px 3px; transition: color .15s; text-align: center;
+}
+.set-row:hover .rm-set { display: block; }
+.set-row:hover .done-btn { display: none; }
+.set-row.done:hover .rm-set { color: var(--red); }
+
+.sets-actions { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.add-set-btn {
+  background: none; border: 1px dashed var(--border-mid); border-radius: 6px;
+  color: var(--dim); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 12px; padding: 5px 14px; transition: color .15s, border-color .15s;
+}
+.add-set-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+.rpe-toggle {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--dim); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 11px; padding: 5px 10px; transition: color .15s, border-color .15s;
+  margin-left: auto;
+}
+.rpe-toggle:hover { color: var(--muted); border-color: var(--border-mid); }
+.exercise-card.show-rpe .rpe-toggle { color: var(--accent); border-color: var(--accent-border); }
+
+.ex-notes {
+  background: none; border: none; border-top: 1px solid var(--border);
+  color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 12px;
+  font-style: italic; outline: none; padding: 8px 14px; width: 100%; resize: none;
+  transition: color .2s; border-radius: 0 0 var(--r-lg) var(--r-lg);
+}
+.ex-notes:focus { color: var(--text); }
+.ex-notes::placeholder { color: var(--dim); }
+
+.gym-footer {
+  padding: 20px 20px 0; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.add-ex-btn {
+  background: none; border: 1px dashed var(--border-mid);
+  border-radius: var(--r-lg); color: var(--dim); cursor: pointer;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  padding: 14px; text-align: center; width: 100%; margin-bottom: 12px;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.add-ex-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+
+/* Summary chips */
+.gym-summary {
+  display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px 12px;
+}
+.chip {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 100px;
+  font-size: 12px; padding: 4px 11px; color: var(--muted);
+  font-family: 'DM Mono', monospace; display: flex; align-items: center; gap: 5px;
+}
+.chip b { color: var(--text); font-weight: 500; }
+
+/* ── History detail view ── */
+.history-detail { padding: 20px; max-width: 580px; }
+.hd-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 100px; font-size: 12px; padding: 4px 12px; margin-bottom: 16px;
+  font-weight: 500;
+}
+.hd-badge.gym    { background: var(--accent-soft); color: var(--accent); }
+.hd-badge.cardio { background: var(--blue-soft);   color: var(--blue); }
+.hd-title {
+  font-family: 'Bebas Neue', sans-serif; font-size: 32px;
+  letter-spacing: 1.5px; margin-bottom: 4px;
+}
+.hd-date { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+.hd-stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.hd-stat {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 10px 14px;
+  flex: 1; min-width: 100px;
+}
+.hd-stat-val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; }
+.hd-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.hd-ex { margin-bottom: 16px; }
+.hd-ex-name { font-weight: 500; margin-bottom: 6px; }
+.hd-set-row {
+  display: grid; grid-template-columns: 28px 1fr 1fr 1fr;
+  gap: 5px; font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--muted); padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+.hd-set-row:last-child { border-bottom: none; }
+.hd-set-row span { text-align: center; }
+.hd-set-row span:first-child { text-align: left; color: var(--dim); }
+.hd-set-row.done-row span { color: var(--green); }
+.hd-set-header { color: var(--dim) !important; font-size: 10px; text-transform: uppercase; }
+.hd-notes { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 4px; }
+
+.del-btn {
+  background: none; border: 1px solid var(--border-mid); border-radius: var(--r);
+  color: var(--dim); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 8px 16px; transition: color .15s, border-color .15s;
+  margin-top: 24px;
+}
+.del-btn:hover { color: var(--red); border-color: var(--red); }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--surface3); border: 1px solid var(--border-strong);
+  border-radius: var(--r); color: var(--text); font-size: 13px;
+  padding: 9px 18px; transition: transform .22s ease; z-index: 999; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Home tabs */
+.home-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+}
+.home-tab {
+  flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500; padding: 12px 0;
+  transition: color .15s, border-color .15s; margin-bottom: -1px;
+}
+.home-tab:hover { color: var(--text); }
+.home-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+.home-tab-panel { display: none; }
+.home-tab-panel.active { display: block; }
+
+@media (max-width: 480px) {
+  .home-title { font-size: 56px; }
+  .home-actions { padding: 20px 16px 0; }
+  .home-history { padding: 24px 16px 0; }
+  .activity-grid { grid-template-columns: repeat(3, 1fr); }
+  .field-row { grid-template-columns: 1fr; }
+  .sets-header, .set-row { grid-template-columns: 24px 1fr 1fr 1fr 30px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="view active" id="view-home">
+  <div class="home-hero">
+    <div class="home-title">WORK<span>OUT</span></div>
+    <div class="home-date" id="home-date"></div>
+  </div>
+
+  <div class="home-tabs">
+    <button class="home-tab active" onclick="switchHomeTab('log', this)">Log</button>
+    <button class="home-tab" onclick="switchHomeTab('history', this)">History</button>
+  </div>
+
+  <div class="home-tab-panel active" id="home-panel-log">
+    <div class="home-actions">
+      <button class="action-card gym" onclick="goTo('gym')">
+        <div class="ac-label">Gym sesh</div>
+      </button>
+      <button class="action-card cardio" onclick="goTo('cardio')">
+        <div class="ac-label">Cardio sesh</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="home-tab-panel" id="home-panel-history">
+    <div class="home-history">
+      <div id="home-history-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CARDIO ═══════════════ -->
+<div class="view" id="view-cardio">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goTo('home')">← Back</button>
+    <div class="top-bar-title">Log <span>Cardio</span></div>
+  </div>
+
+  <div class="form-body">
+    <div class="field">
+      <label class="field-label">Activity</label>
+      <div style="position:relative;">
+        <input type="text" id="cardio-activity" placeholder="e.g. Run, Stairmaster, Hike…" autocomplete="off">
+        <div class="ac-drop" id="cardio-activity-ac"></div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Duration</label>
+        <input type="text" id="cardio-duration" placeholder="e.g. 35 min">
+      </div>
+      <div class="field">
+        <label class="field-label">Distance (optional)</label>
+        <input type="text" id="cardio-distance" placeholder="e.g. 4.2 km">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Notes</label>
+      <textarea id="cardio-notes" placeholder="How did it feel? Pace, terrain, anything relevant…"></textarea>
+    </div>
+
+    <button class="save-btn blue" onclick="saveCardio()">Save cardio session</button>
+  </div>
+</div>
+
+<!-- ═══════════════ GYM ═══════════════ -->
+<div class="view" id="view-gym">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goTo('home')">← Back</button>
+    <div class="top-bar-title">Gym <span>Session</span></div>
+  </div>
+
+  <div class="gym-header-area">
+    <div style="position:relative;">
+      <input class="session-name-input" id="gym-session-name"
+             type="text" placeholder="Session name (e.g. Push day)" autocomplete="off">
+      <div class="ac-drop" id="gym-session-ac" style="top:calc(100% + 4px); left:0; right:0;"></div>
+    </div>
+  </div>
+
+  <div class="gym-summary" id="gym-summary"></div>
+  <div class="exercises-list" id="gym-ex-list"></div>
+
+  <div style="padding: 12px 20px 0;">
+    <button class="add-ex-btn" onclick="addExercise()">+ Add exercise</button>
+  </div>
+
+  <div class="gym-footer">
+    <button class="save-btn" onclick="finishGym()" style="flex:1">Finish &amp; save session</button>
+    <button class="back-btn" onclick="confirmDiscard()" style="padding:12px 16px">Discard</button>
+  </div>
+</div>
+
+<!-- ═══════════════ HISTORY DETAIL ═══════════════ -->
+<div class="view" id="view-detail">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goTo('home')">← Back</button>
+    <div class="top-bar-title">Workout <span>Details</span></div>
+  </div>
+  <div class="history-detail" id="detail-body"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// Data
+// ═══════════════════════════════════════════════════════
+let history      = [];   // array of saved workout objects
+let knownEx      = [];   // exercise name autocomplete list
+let knownCardio  = [];   // cardio activity autocomplete list
+let sessionTmpls = {};   // { "push day": { name, exercises:[{name,targetSets,targetReps}] } }
+let gymDraft     = null; // current in-progress gym session (null = blank)
+
+const HIST_KEY    = 'wt_history_v1';
+const EX_KEY      = 'wt_exercises_v1';
+const CARDIO_KEY  = 'wt_cardio_v1';
+const DRAFT_KEY   = 'wt_draft_v1';
+const TMPL_KEY    = 'wt_templates_v1';
+
+function loadData() {
+  try { history      = JSON.parse(localStorage.getItem(HIST_KEY))    || []; } catch(e) { history      = []; }
+  try { knownEx      = JSON.parse(localStorage.getItem(EX_KEY))      || []; } catch(e) { knownEx      = []; }
+  try { knownCardio  = JSON.parse(localStorage.getItem(CARDIO_KEY))  || []; } catch(e) { knownCardio  = []; }
+  try { sessionTmpls = JSON.parse(localStorage.getItem(TMPL_KEY))    || {}; } catch(e) { sessionTmpls = {}; }
+  try { gymDraft     = JSON.parse(localStorage.getItem(DRAFT_KEY))   || null; } catch(e) { gymDraft = null; }
+}
+
+function saveHistory()     { localStorage.setItem(HIST_KEY,   JSON.stringify(history));      }
+function saveKnownEx()     { localStorage.setItem(EX_KEY,     JSON.stringify(knownEx));      }
+function saveKnownCardio() { localStorage.setItem(CARDIO_KEY, JSON.stringify(knownCardio));  }
+function saveTemplates()   { localStorage.setItem(TMPL_KEY,   JSON.stringify(sessionTmpls)); }
+function saveDraft()       { localStorage.setItem(DRAFT_KEY,  JSON.stringify(gymDraft));     }
+function clearDraft()      { gymDraft = null; localStorage.removeItem(DRAFT_KEY);            }
+
+function learnEx(name) {
+  const n = name.trim();
+  if (n && !knownEx.some(k => k.toLowerCase() === n.toLowerCase())) {
+    knownEx.push(n); saveKnownEx();
+  }
+}
+
+function learnCardio(name) {
+  const n = name.trim();
+  if (n && !knownCardio.some(k => k.toLowerCase() === n.toLowerCase())) {
+    knownCardio.push(n); saveKnownCardio();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// Navigation
+// ═══════════════════════════════════════════════════════
+function goTo(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  window.scrollTo(0, 0);
+  if (view === 'home')   renderHome();
+  if (view === 'gym')    renderGym();
+  if (view === 'cardio') resetCardio();
+}
+
+// ═══════════════════════════════════════════════════════
+// Home
+// ═══════════════════════════════════════════════════════
+function renderHome() {
+  const now = new Date();
+  document.getElementById('home-date').textContent =
+    now.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const el = document.getElementById('home-history-list');
+  if (!history.length) {
+    el.innerHTML = '<div class="empty-state">No workouts logged yet</div>';
+    return;
+  }
+
+  // Group by calendar date (YYYY-MM-DD), newest first
+  const groups = {};
+  [...history].reverse().forEach(w => {
+    const key = new Date(w.date).toLocaleDateString('en-CA'); // YYYY-MM-DD
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(w);
+  });
+
+  const keys = Object.keys(groups); // already newest-first from the reverse above
+
+  el.innerHTML = keys.map((key, idx) => {
+    const entries = groups[key];
+    const dateObj = new Date(key + 'T00:00:00');
+    const dateLabel = dateObj.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long' });
+    const count = entries.length;
+    const isOpen = idx === 0; // most recent open by default
+
+    const entriesHtml = entries.map(w => {
+      const meta = w.type === 'cardio'
+        ? [w.duration, w.distance].filter(Boolean).join(' · ')
+        : `${(w.exercises||[]).length} exercise${(w.exercises||[]).length !== 1 ? 's' : ''}`;
+      const title = w.name || (w.type === 'cardio' ? (w.activity||'Cardio') : 'Gym session');
+      return `
+        <div class="date-entry" onclick="showDetail('${w.id}')">
+          <div class="de-dot ${w.type}"></div>
+          <div class="de-title">${esc(title)}</div>
+          <div class="de-meta">${esc(meta)}</div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="date-group${isOpen ? ' open' : ''}" id="dg-${key}">
+        <div class="date-header" onclick="toggleDateGroup('dg-${key}')">
+          <span class="date-label">${esc(dateLabel)}</span>
+          <span class="date-count">${count} ${count === 1 ? 'session' : 'sessions'}</span>
+          <span class="date-chevron">▶</span>
+        </div>
+        <div class="date-entries">${entriesHtml}</div>
+      </div>`;
+  }).join('');
+}
+
+function switchHomeTab(tab, btn) {
+  document.querySelectorAll('.home-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.home-tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('home-panel-' + tab).classList.add('active');
+}
+
+function toggleDateGroup(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════
+// Cardio
+// ═══════════════════════════════════════════════════════
+function resetCardio() {
+  document.getElementById('cardio-activity').value = '';
+  document.getElementById('cardio-duration').value = '';
+  document.getElementById('cardio-distance').value = '';
+  document.getElementById('cardio-notes').value    = '';
+  // Wire up autocomplete each time the view is opened
+  setupAC(
+    document.getElementById('cardio-activity'),
+    document.getElementById('cardio-activity-ac'),
+    knownCardio,
+    learnCardio
+  );
+}
+
+function saveCardio() {
+  const activity = document.getElementById('cardio-activity').value.trim();
+  const duration = document.getElementById('cardio-duration').value.trim();
+  const distance = document.getElementById('cardio-distance').value.trim();
+  const notes    = document.getElementById('cardio-notes').value.trim();
+
+  if (!activity) { toast('Enter an activity'); return; }
+  if (!duration) { toast('Add a duration');    return; }
+
+  learnCardio(activity);
+
+  const entry = {
+    id:       Date.now().toString(),
+    type:     'cardio',
+    date:     new Date().toISOString(),
+    name:     activity,
+    activity,
+    duration,
+    distance,
+    notes
+  };
+
+  history.push(entry);
+  saveHistory();
+  toast('Cardio saved ✓');
+  setTimeout(() => goTo('home'), 600);
+}
+
+// ═══════════════════════════════════════════════════════
+// Gym
+// ═══════════════════════════════════════════════════════
+function renderGym() {
+  const list = document.getElementById('gym-ex-list');
+  list.innerHTML = '';
+
+  const nameInput = document.getElementById('gym-session-name');
+  const nameDrop  = document.getElementById('gym-session-ac');
+  nameInput.value = gymDraft?.name || '';
+
+  const exercises = gymDraft?.exercises || [];
+  exercises.forEach((ex, i) => list.appendChild(makeCard(i, ex)));
+
+  updateGymSummary();
+
+  // Session name: save to draft on type + run autocomplete
+  nameInput.oninput = () => {
+    ensureDraft(); gymDraft.name = nameInput.value; saveDraft();
+    renderSessionAC(nameInput.value, nameDrop, nameInput);
+  };
+  nameInput.addEventListener('focus', () => {
+    if (nameInput.value) renderSessionAC(nameInput.value, nameDrop, nameInput);
+  });
+  nameInput.addEventListener('blur', () => {
+    setTimeout(() => nameDrop.classList.remove('open'), 160);
+  });
+  nameInput.addEventListener('keydown', e => {
+    const items = [...nameDrop.querySelectorAll('.ac-item')];
+    if (!items.length) return;
+    if (e.key === 'Escape') { nameDrop.classList.remove('open'); }
+  });
+}
+
+function renderSessionAC(query, drop, input) {
+  drop.innerHTML = '';
+  if (!query.trim()) { drop.classList.remove('open'); return; }
+  const ql = query.trim().toLowerCase();
+  const hits = Object.values(sessionTmpls)
+    .filter(t => t.name.toLowerCase().includes(ql) && t.name.toLowerCase() !== ql)
+    .slice(0, 6);
+  if (!hits.length) { drop.classList.remove('open'); return; }
+
+  hits.forEach(tmpl => {
+    const item = document.createElement('div');
+    item.className = 'ac-item';
+    const idx = tmpl.name.toLowerCase().indexOf(ql);
+    const hi  = idx >= 0
+      ? esc(tmpl.name.slice(0,idx)) + `<span class="ac-hl">${esc(tmpl.name.slice(idx,idx+query.length))}</span>` + esc(tmpl.name.slice(idx+query.length))
+      : esc(tmpl.name);
+    const exCount = tmpl.exercises.length;
+    item.innerHTML = `<span class="ac-ico">↗</span><span style="flex:1">${hi}</span><span style="font-size:11px;color:var(--dim)">${exCount} exercise${exCount!==1?'s':''}</span>`;
+    item.addEventListener('mousedown', e => {
+      e.preventDefault();
+      input.value = tmpl.name;
+      drop.classList.remove('open');
+      loadTemplate(tmpl);
+    });
+    drop.appendChild(item);
+  });
+  drop.classList.add('open');
+}
+
+function loadTemplate(tmpl) {
+  ensureDraft();
+  gymDraft.name = tmpl.name;
+
+  // Build exercises with blank sets (one row per target set, or 1 if unset)
+  gymDraft.exercises = tmpl.exercises.map(ex => {
+    const setCount = Math.max(1, parseInt(ex.targetSets) || 1);
+    return {
+      name:       ex.name,
+      targetSets: ex.targetSets,
+      targetReps: ex.targetReps,
+      notes:      '',
+      sets: Array.from({ length: setCount }, () => ({ reps:'', weight:'', rpe:'', done:false }))
+    };
+  });
+
+  saveDraft();
+
+  // Re-render the exercise list
+  const list = document.getElementById('gym-ex-list');
+  list.innerHTML = '';
+  gymDraft.exercises.forEach((ex, i) => list.appendChild(makeCard(i, ex)));
+  reindexAll();
+  updateGymSummary();
+  toast(`Loaded "${tmpl.name}" — ${tmpl.exercises.length} exercises`);
+}
+
+function ensureDraft() {
+  if (!gymDraft) gymDraft = { name:'', exercises:[] };
+}
+
+function collectGymState() {
+  ensureDraft();
+  gymDraft.name = document.getElementById('gym-session-name').value || '';
+  gymDraft.exercises = [];
+  document.querySelectorAll('#gym-ex-list .exercise-card').forEach(card => {
+    const name = card.querySelector('.ex-name-input').value || '';
+    if (name.trim()) learnEx(name);
+    const ex = {
+      name,
+      targetSets: card.querySelector('.target-sets').value || '',
+      targetReps: card.querySelector('.target-reps').value || '',
+      notes:      card.querySelector('.ex-notes').value    || '',
+      sets: []
+    };
+    card.querySelectorAll('.set-row').forEach(row => {
+      ex.sets.push({
+        reps:   row.querySelector('.s-reps').value   || '',
+        weight: row.querySelector('.s-weight').value || '',
+        rpe:    row.querySelector('.s-rpe').value    || '',
+        done:   row.classList.contains('done')
+      });
+    });
+    gymDraft.exercises.push(ex);
+  });
+  saveDraft();
+}
+
+function makeCard(ei, ex) {
+  const card = document.createElement('div');
+  card.className = 'exercise-card';
+  card.innerHTML = `
+    <div class="exercise-header">
+      <span class="ex-num">${pad(ei+1)}</span>
+      <div class="ex-name-wrap">
+        <input class="ex-name-input" type="text" placeholder="Exercise name"
+               value="${escA(ex.name||'')}" autocomplete="off">
+        <div class="ac-drop"></div>
+      </div>
+      <div class="ex-targets">
+        <input class="target-input target-sets" type="number" placeholder="sets" min="1" max="20" value="${escA(ex.targetSets||'')}">
+        <span class="tsep">×</span>
+        <input class="target-input target-reps" type="text" placeholder="reps" maxlength="8" value="${escA(ex.targetReps||'')}">
+      </div>
+      <button class="ex-del" onclick="delExercise(this)">✕</button>
+    </div>
+    <div class="sets-area">
+      <div class="sets-header">
+        <span>Set</span><span>Reps</span><span>Weight</span><span class="rpe-col">RPE</span><span></span>
+      </div>
+      <div class="sets-list"></div>
+      <div class="sets-actions">
+        <button class="add-set-btn" onclick="addSet(this)">+ Add set</button>
+        <button class="rpe-toggle" onclick="toggleRPE(this)">RPE</button>
+      </div>
+    </div>
+    <textarea class="ex-notes" rows="1" placeholder="Notes…">${esc(ex.notes||'')}</textarea>
+  `;
+
+  const setsList = card.querySelector('.sets-list');
+  const sets = (ex.sets && ex.sets.length) ? ex.sets : [{ reps:'', weight:'', rpe:'', done:false }];
+  sets.forEach(s => setsList.appendChild(makeSetRow(s)));
+  reindex(card);
+  setupAC(card.querySelector('.ex-name-input'), card.querySelector('.ac-drop'), knownEx, learnEx);
+
+  card.addEventListener('input', () => { updateGymSummary(); collectGymState(); });
+  return card;
+}
+
+function makeSetRow(s) {
+  const row = document.createElement('div');
+  row.className = 'set-row' + (s.done ? ' done' : '');
+  row.innerHTML = `
+    <span class="snum">—</span>
+    <input class="set-input s-reps"   type="number" placeholder="—"   min="0"            value="${escA(s.reps  ||'')}">
+    <input class="set-input s-weight" type="number" placeholder="kg"  min="0" step="0.5"  value="${escA(s.weight||'')}">
+    <input class="set-input s-rpe rpe-col" type="number" placeholder="RPE" min="1" max="10" step="0.5" value="${escA(s.rpe||'')}">
+    <button class="done-btn" onclick="toggleDone(this)">✓</button>
+    <button class="rm-set"   onclick="rmSet(this)">✕</button>
+  `;
+  return row;
+}
+
+function reindex(card) {
+  card.querySelectorAll('.set-row').forEach((r,i) =>
+    r.querySelector('.snum').textContent = pad(i+1)
+  );
+}
+
+function updateGymSummary() {
+  const all  = document.querySelectorAll('#gym-ex-list .set-row').length;
+  const done = document.querySelectorAll('#gym-ex-list .set-row.done').length;
+  const exs  = document.querySelectorAll('#gym-ex-list .exercise-card').length;
+  const pct  = all ? Math.round(done/all*100) : 0;
+  document.getElementById('gym-summary').innerHTML = [
+    exs ? `<div class="chip"><b>${exs}</b> exercises</div>` : '',
+    all ? `<div class="chip"><b>${done}</b>/${all} sets done</div>` : '',
+    all ? `<div class="chip"><b>${pct}%</b> complete</div>` : ''
+  ].join('');
+}
+
+function addExercise() {
+  collectGymState();
+  gymDraft.exercises.push({ name:'', targetSets:'', targetReps:'', notes:'', sets:[{reps:'',weight:'',rpe:'',done:false}] });
+  saveDraft();
+  const list = document.getElementById('gym-ex-list');
+  const card = makeCard(gymDraft.exercises.length - 1, gymDraft.exercises.at(-1));
+  list.appendChild(card);
+  reindexAll();
+  card.querySelector('.ex-name-input').focus();
+  updateGymSummary();
+}
+
+function toggleRPE(btn) {
+  btn.closest('.exercise-card').classList.toggle('show-rpe');
+}
+
+function delExercise(btn) {
+  const card = btn.closest('.exercise-card');
+  card.style.opacity = '0'; card.style.transition = 'opacity .18s';
+  setTimeout(() => { card.remove(); reindexAll(); collectGymState(); updateGymSummary(); }, 200);
+}
+
+function reindexAll() {
+  document.querySelectorAll('#gym-ex-list .exercise-card').forEach((c,i) =>
+    c.querySelector('.ex-num').textContent = pad(i+1)
+  );
+}
+
+function addSet(btn) {
+  const list = btn.closest('.sets-area').querySelector('.sets-list');
+  const row  = makeSetRow({ reps:'', weight:'', rpe:'', done:false });
+  list.appendChild(row);
+  reindex(btn.closest('.exercise-card'));
+  row.querySelector('.s-reps').focus();
+  collectGymState(); updateGymSummary();
+}
+
+function rmSet(btn) {
+  const row  = btn.closest('.set-row');
+  const card = row.closest('.exercise-card');
+  row.remove(); reindex(card); collectGymState(); updateGymSummary();
+}
+
+function toggleDone(btn) {
+  btn.closest('.set-row').classList.toggle('done');
+  collectGymState(); updateGymSummary();
+}
+
+function finishGym() {
+  collectGymState();
+  const exs = (gymDraft?.exercises || []).filter(e => e.name.trim() || e.sets.some(s => s.reps || s.weight));
+  if (!exs.length) { toast('Add at least one exercise'); return; }
+
+  const sessionName = gymDraft.name || 'Gym session';
+
+  const entry = {
+    id:        Date.now().toString(),
+    type:      'gym',
+    date:      new Date().toISOString(),
+    name:      sessionName,
+    exercises: exs
+  };
+
+  history.push(entry);
+  saveHistory();
+
+  // Save / update the session template (structure only — no logged data)
+  const key = sessionName.trim().toLowerCase();
+  sessionTmpls[key] = {
+    name: sessionName.trim(),
+    exercises: exs
+      .filter(e => e.name.trim())
+      .map(e => ({
+        name:       e.name.trim(),
+        targetSets: e.targetSets,
+        targetReps: e.targetReps
+      }))
+  };
+  saveTemplates();
+
+  clearDraft();
+  toast('Session saved ✓');
+  setTimeout(() => goTo('home'), 600);
+}
+
+function confirmDiscard() {
+  if (confirm('Discard this session?')) { clearDraft(); goTo('home'); }
+}
+
+// ═══════════════════════════════════════════════════════
+// Autocomplete
+// ═══════════════════════════════════════════════════════
+function setupAC(input, drop, list, learnFn) {
+  let hi = -1;
+
+  function matches(q) {
+    if (!q.trim()) return [];
+    const ql = q.toLowerCase();
+    return list.filter(k => k.toLowerCase().includes(ql) && k.toLowerCase() !== ql).slice(0, 8);
+  }
+
+  function render(q) {
+    drop.innerHTML = ''; hi = -1;
+    const hits = matches(q);
+    const isNew = q.trim().length > 1 && !list.some(k => k.toLowerCase() === q.trim().toLowerCase());
+    if (!hits.length && !isNew) { drop.classList.remove('open'); return; }
+
+    hits.forEach(hit => {
+      const item = document.createElement('div');
+      item.className = 'ac-item';
+      const ql = q.toLowerCase(), idx = hit.toLowerCase().indexOf(ql);
+      item.innerHTML = `<span class="ac-ico">↗</span>`
+        + (idx >= 0
+          ? esc(hit.slice(0,idx)) + `<span class="ac-hl">${esc(hit.slice(idx,idx+q.length))}</span>` + esc(hit.slice(idx+q.length))
+          : esc(hit));
+      item.addEventListener('mousedown', e => {
+        e.preventDefault(); input.value = hit;
+        drop.classList.remove('open');
+        input.dispatchEvent(new Event('input', { bubbles:true }));
+      });
+      drop.appendChild(item);
+    });
+
+    if (isNew) {
+      const ni = document.createElement('div');
+      ni.className = 'ac-item ac-new';
+      ni.innerHTML = `<span class="ac-ico">+</span>Remember "<strong>${esc(q.trim())}</strong>"`;
+      ni.addEventListener('mousedown', e => {
+        e.preventDefault(); learnFn(q.trim()); drop.classList.remove('open');
+        toast(`"${q.trim()}" saved`);
+      });
+      drop.appendChild(ni);
+    }
+    drop.classList.add('open');
+  }
+
+  const items = () => [...drop.querySelectorAll('.ac-item')];
+  input.addEventListener('input',  () => render(input.value));
+  input.addEventListener('focus',  () => { if (input.value) render(input.value); });
+  input.addEventListener('keydown', e => {
+    const its = items();
+    if (!its.length) return;
+    if (e.key === 'ArrowDown')  { e.preventDefault(); hi = Math.min(hi+1, its.length-1); its.forEach((it,i) => it.classList.toggle('hi',i===hi)); }
+    else if (e.key === 'ArrowUp')   { e.preventDefault(); hi = Math.max(hi-1,-1); its.forEach((it,i) => it.classList.toggle('hi',i===hi)); }
+    else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); its[hi].dispatchEvent(new Event('mousedown')); }
+    else if (e.key === 'Escape') drop.classList.remove('open');
+  });
+  input.addEventListener('blur', () => {
+    setTimeout(() => drop.classList.remove('open'), 160);
+    if (input.value.trim()) learnFn(input.value.trim());
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// History detail
+// ═══════════════════════════════════════════════════════
+function showDetail(id) {
+  const w = history.find(h => h.id === id);
+  if (!w) return;
+  const el = document.getElementById('detail-body');
+
+  if (w.type === 'cardio') {
+    const stats = [
+      w.duration ? `<div class="hd-stat"><div class="hd-stat-val">${esc(w.duration)}</div><div class="hd-stat-lbl">Duration</div></div>` : '',
+      w.distance ? `<div class="hd-stat"><div class="hd-stat-val">${esc(w.distance)}</div><div class="hd-stat-lbl">Distance</div></div>` : ''
+    ].filter(Boolean).join('');
+    el.innerHTML = `
+      <div class="hd-badge cardio">Cardio</div>
+      <div class="hd-title">${esc(w.activity || 'Cardio')}</div>
+      <div class="hd-date">${fmtDateFull(w.date)}</div>
+      ${stats ? `<div class="hd-stat-row">${stats}</div>` : ''}
+      ${w.notes ? `<div class="hd-notes">${esc(w.notes)}</div>` : ''}
+      <button class="del-btn" onclick="deleteEntry('${w.id}')">Delete this entry</button>
+    `;
+  } else {
+    const totalSets = (w.exercises||[]).reduce((a,e) => a+(e.sets||[]).length, 0);
+    const exHtml = (w.exercises||[]).map(ex => `
+      <div class="hd-ex">
+        <div class="hd-ex-name">${esc(ex.name||'—')}${ex.targetSets&&ex.targetReps ? ` <span style="color:var(--dim);font-size:12px;font-weight:400">${ex.targetSets}×${ex.targetReps}</span>` : ''}</div>
+        <div class="hd-set-row hd-set-header"><span>#</span><span>Reps</span><span>Weight</span><span>RPE</span></div>
+        ${(ex.sets||[]).map((s,i) => `
+          <div class="hd-set-row ${s.done?'done-row':''}">
+            <span>${pad(i+1)}</span>
+            <span>${s.reps||'—'}</span>
+            <span>${s.weight ? s.weight+'kg' : '—'}</span>
+            <span>${s.rpe||'—'}</span>
+          </div>`).join('')}
+        ${ex.notes ? `<div class="hd-notes">${esc(ex.notes)}</div>` : ''}
+      </div>
+    `).join('');
+
+    el.innerHTML = `
+      <div class="hd-badge gym">Gym</div>
+      <div class="hd-title">${esc(w.name||'Gym session')}</div>
+      <div class="hd-date">${fmtDateFull(w.date)}</div>
+      <div class="hd-stat-row">
+        <div class="hd-stat"><div class="hd-stat-val">${(w.exercises||[]).length}</div><div class="hd-stat-lbl">Exercises</div></div>
+        <div class="hd-stat"><div class="hd-stat-val">${totalSets}</div><div class="hd-stat-lbl">Total sets</div></div>
+      </div>
+      ${exHtml}
+      <button class="del-btn" onclick="deleteEntry('${w.id}')">Delete this entry</button>
+    `;
+  }
+
+  goTo('detail');
+}
+
+function deleteEntry(id) {
+  if (!confirm('Permanently delete this entry?')) return;
+  history = history.filter(h => h.id !== id);
+  saveHistory();
+  toast('Entry deleted');
+  goTo('home');
+}
+
+// ═══════════════════════════════════════════════════════
+// Helpers
+// ═══════════════════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  const diff = Math.floor((now - d) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  if (diff < 7)   return `${diff}d ago`;
+  return d.toLocaleDateString('en-AU', { day:'numeric', month:'short' });
+}
+
+function fmtDateFull(iso) {
+  return new Date(iso).toLocaleDateString('en-AU', {
+    weekday:'long', day:'numeric', month:'long', year:'numeric',
+    hour:'2-digit', minute:'2-digit'
+  });
+}
+
+function esc(s)  { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escA(s) { return String(s).replace(/"/g,'&quot;'); }
+function pad(n)  { return String(n).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════════
+// Boot
+// ═══════════════════════════════════════════════════════
+loadData();
+renderHome();
+</script>
+</body>
+</html>
